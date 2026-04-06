@@ -282,6 +282,10 @@ async function seedAllTopics() {
     { name: 'multiply', fn: seedMultiplication },
     { name: 'fractions', fn: seedFractions },
     { name: 'measurement', fn: seedMeasurement },
+    { name: 'time_basics', fn: seedTimeBasics },
+    { name: 'time_minutes', fn: seedTimeMinutes },
+    { name: 'time_ampm', fn: seedTimeAMPM },
+    { name: 'time_seasons', fn: seedTimeSeasons },
     { name: 'money', fn: seedMoney },
     { name: 'geometry', fn: seedGeometry },
     { name: 'graphing', fn: seedGraphing },
@@ -430,6 +434,103 @@ async function seedMoney() {
   console.log('✅ Money questions seeded');
 }
 
+// ── TIME TELLING SUBSECTIONS (focused on weak areas) ──
+
+async function seedTimeBasics() {
+  const qs = [
+    ['clock','What time does the clock show?',{hours:1,minutes:0}, ['1:00','2:00','1:30','12:00'],'1:00'],
+    ['clock','What time does the clock show?',{hours:5,minutes:0}, ['5:00','6:00','5:30','4:00'],'5:00'],
+    ['clock','What time does the clock show?',{hours:8,minutes:0}, ['7:00','8:00','8:30','9:00'],'8:00'],
+    ['clock','What time does the clock show?',{hours:10,minutes:0},['10:00','11:00','9:00','10:30'],'10:00'],
+    ['clock','What time does the clock show?',{hours:11,minutes:0},['10:00','11:30','11:00','12:00'],'11:00'],
+    ['clock','What time does the clock show?',{hours:6,minutes:0}, ['5:30','6:00','6:30','7:00'],'6:00'],
+    ['clock','What time does the clock show?',{hours:3,minutes:0}, ['2:30','3:00','3:30','4:00'],'3:00'],
+    ['clock','What time does the clock show?',{hours:1,minutes:30}, ['1:00','1:30','2:00','2:30'],'1:30'],
+    ['clock','What time does the clock show?',{hours:3,minutes:30}, ['3:00','3:30','4:00','4:30'],'3:30'],
+    ['clock','What time does the clock show?',{hours:5,minutes:30}, ['5:00','5:30','6:00','6:30'],'5:30'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['time_basics', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Time basics (whole/half hours) seeded');
+}
+
+async function seedTimeMinutes() {
+  const qs = [
+    ['clock','What time does the clock show?',{hours:1,minutes:15}, ['1:00','1:15','1:30','2:15'],'1:15'],
+    ['clock','What time does the clock show?',{hours:2,minutes:15}, ['2:00','2:15','2:30','2:45'],'2:15'],
+    ['clock','What time does the clock show?',{hours:4,minutes:15}, ['4:00','4:15','4:30','5:15'],'4:15'],
+    ['clock','What time does the clock show?',{hours:7,minutes:15}, ['6:45','7:00','7:15','7:30'],'7:15'],
+    ['clock','What time does the clock show?',{hours:1,minutes:5},  ['1:00','1:05','1:10','1:15'],'1:05'],
+    ['clock','What time does the clock show?',{hours:2,minutes:10}, ['2:00','2:05','2:10','2:15'],'2:10'],
+    ['clock','What time does the clock show?',{hours:3,minutes:20}, ['3:15','3:20','3:25','3:30'],'3:20'],
+    ['clock','What time does the clock show?',{hours:4,minutes:25}, ['4:20','4:25','4:30','4:35'],'4:25'],
+    ['clock','What time does the clock show?',{hours:5,minutes:35}, ['5:30','5:35','5:40','5:45'],'5:35'],
+    ['clock','What time does the clock show?',{hours:6,minutes:40}, ['6:35','6:40','6:45','6:50'],'6:40'],
+    ['clock','What time does the clock show?',{hours:7,minutes:50}, ['7:45','7:50','7:55','8:00'],'7:50'],
+    ['clock','What time does the clock show?',{hours:8,minutes:55}, ['8:50','8:55','9:00','9:05'],'8:55'],
+    ['clock','What time does the clock show?',{hours:2,minutes:45}, ['2:15','2:30','2:45','3:00'],'2:45'],
+    ['clock','What time does the clock show?',{hours:3,minutes:45}, ['3:15','3:30','3:45','4:00'],'3:45'],
+    ['clock','What time does the clock show?',{hours:4,minutes:30}, ['4:30','5:00','4:15','3:30'],'4:30'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['time_minutes', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Time minutes (5-min, 15-min, quarter hours) seeded');
+}
+
+async function seedTimeAMPM() {
+  const qs = [
+    ['multiple_choice','You eat breakfast at 7:30. Is it AM or PM?',                   null,['AM','PM'],'AM'],
+    ['multiple_choice','You go to bed at 9:00 at night. Is it AM or PM?',              null,['AM','PM'],'PM'],
+    ['multiple_choice','School starts at 8:15 in the morning. Is it AM or PM?',        null,['AM','PM'],'AM'],
+    ['multiple_choice','You eat dinner at 6:00 in the evening. Is it AM or PM?',       null,['AM','PM'],'PM'],
+    ['multiple_choice','You wake up at 7:00 in the morning. Is it AM or PM?',          null,['AM','PM'],'AM'],
+    ['multiple_choice','Soccer practice ends at 5:30 in the afternoon. Is it AM or PM?',null,['AM','PM'],'PM'],
+    ['multiple_choice','School starts at 8:00 AM and lunch is at 12:00 PM. How many hours is that?',null,['2 hours','3 hours','4 hours','5 hours'],'4 hours'],
+    ['multiple_choice','It is 2:00 PM. Soccer practice is in 2 hours. What time does it start?',   null,['3:00 PM','4:00 PM','5:00 PM','6:00 PM'],'4:00 PM'],
+    ['multiple_choice','You start reading at 1:00 PM and stop at 1:30 PM. How long did you read?', null,['15 minutes','30 minutes','45 minutes','1 hour'],'30 minutes'],
+    ['multiple_choice','The movie starts at 3:00 PM and is 2 hours long. What time does it end?',  null,['4:00 PM','5:00 PM','6:00 PM','7:00 PM'],'5:00 PM'],
+    ['multiple_choice','It is 9:00 AM. Recess is in 1 hour and 30 minutes. What time is recess?',  null,['9:30 AM','10:00 AM','10:30 AM','11:00 AM'],'10:30 AM'],
+    ['multiple_choice','Dinner starts at 6:00 PM and takes 30 minutes. What time does it end?',    null,['6:15 PM','6:30 PM','6:45 PM','7:00 PM'],'6:30 PM'],
+    ["multiple_choice","Jenny's dance class starts at 4:00 PM and lasts 1 hour. What time does it end?",null,['4:30 PM','5:00 PM','5:30 PM','6:00 PM'],'5:00 PM'],
+    ['multiple_choice','It is 10:00 AM. Lunch is in 2 hours. What time is lunch?',                null,['11:00 AM','12:00 PM','1:00 PM','2:00 PM'],'12:00 PM'],
+    ['multiple_choice','Tom goes to the park at 3:30 PM and plays for 1 hour. What time does he go home?',null,['4:00 PM','4:30 PM','5:00 PM','5:30 PM'],'4:30 PM'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['time_ampm', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Time AM/PM & elapsed time (15 questions) seeded');
+}
+
+async function seedTimeSeasons() {
+  const qs = [
+    ['multiple_choice','What season comes after winter?',null,['Spring','Summer','Fall','Winter'],'Spring'],
+    ['multiple_choice','What season is it when leaves fall from trees?',null,['Spring','Summer','Fall','Winter'],'Fall'],
+    ['multiple_choice','What season is the hottest?',null,['Spring','Summer','Fall','Winter'],'Summer'],
+    ['multiple_choice','What season is the coldest?',null,['Spring','Summer','Fall','Winter'],'Winter'],
+    ['multiple_choice','Which month is in summer?',null,['March','June','September','December'],'June'],
+    ['multiple_choice','Which month is in winter?',null,['January','April','July','October'],'January'],
+    ['multiple_choice','How many months are in each season?',null,['2','3','4','6'],'3'],
+    ['multiple_choice','What month comes after January?',null,['December','February','March','April'],'February'],
+    ['multiple_choice','What month comes after June?',null,['May','July','August','September'],'July'],
+    ['multiple_choice','What month comes after September?',null,['August','October','November','December'],'October'],
+    ['multiple_choice','January is in which season?',null,['Spring','Summer','Fall','Winter'],'Winter'],
+    ['multiple_choice','July is in which season?',null,['Spring','Summer','Fall','Winter'],'Summer'],
+    ['multiple_choice','October is in which season?',null,['Spring','Summer','Fall','Winter'],'Fall'],
+    ['multiple_choice','April is in which season?',null,['Spring','Summer','Fall','Winter'],'Spring'],
+    ['multiple_choice','How many months are in a year?',null,['10','11','12','13'],'12'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['time_seasons', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Time seasons & months (15 questions) seeded');
+}
+
 async function seedGeometry() {
   const qs = [
     ['multiple_choice','How many sides does a triangle have?',null,['2','3','4','5'],'3'],
@@ -541,7 +642,7 @@ app.get('/api/student/questions', async (req, res) => {
       'INSERT INTO sessions (student_id, topic) VALUES ($1,$2) RETURNING id', [studentId, topic]
     );
     const questions = await pool.query(
-      'SELECT id, question_text, question_type, visual_data, options, correct_answer FROM questions WHERE topic=$1 ORDER BY RANDOM() LIMIT 5', [topic]
+      'SELECT id, question_text, question_type, visual_data, options, correct_answer FROM questions WHERE topic=$1 ORDER BY RANDOM() LIMIT 15', [topic]
     );
     res.json({ sessionId: session.rows[0].id, questions: questions.rows });
   } catch (err) { res.status(500).json({ error: err.message }); }

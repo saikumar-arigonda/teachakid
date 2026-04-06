@@ -127,6 +127,9 @@
     .fill-frac { background: #ffcc00; }
     .fill-meas { background: #00b894; }
     .fill-time { background: var(--blue); }
+    .fill-time-min { background: #007aff; }
+    .fill-time-ampm { background: #0051d5; }
+    .fill-time-seas { background: #00b4d8; }
     .fill-money { background: var(--yellow); }
     .fill-geom { background: #ff6b6b; }
     .fill-graph { background: #4ecdc4; }
@@ -341,7 +344,11 @@
     multiply:    { label: 'Multiplication',       icon: '✖️', pill: 'multiply',    fill: 'fill-mul' },
     fractions:   { label: 'Fractions',            icon: '🍰', pill: 'fractions',   fill: 'fill-frac' },
     measurement: { label: 'Measurement',          icon: '📏', pill: 'measurement', fill: 'fill-meas' },
-    time:        { label: 'Telling Time',         icon: '🕐', pill: 'time',        fill: 'fill-time' },
+    // Time telling subsections - focused on weak areas
+    time_basics:  { label: 'Whole & Half Hours',  icon: '🕐', pill: 'time-basics',  fill: 'fill-time', parent: 'Telling Time' },
+    time_minutes: { label: 'Reading Minutes',     icon: '⏱️', pill: 'time-min',     fill: 'fill-time-min', parent: 'Telling Time' },
+    time_ampm:    { label: 'AM/PM & Elapsed',     icon: '🌅', pill: 'time-ampm',    fill: 'fill-time-ampm', parent: 'Telling Time' },
+    time_seasons: { label: 'Seasons & Months',    icon: '🌍', pill: 'time-seasons', fill: 'fill-time-seas', parent: 'Telling Time' },
     money:       { label: 'Counting Money',       icon: '💰', pill: 'money',       fill: 'fill-money' },
     geometry:    { label: 'Geometry',             icon: '🔷', pill: 'geometry',    fill: 'fill-geom' },
     graphing:    { label: 'Data & Graphing',      icon: '📊', pill: 'graphing',    fill: 'fill-graph' },
@@ -457,24 +464,80 @@
     const dashMap = {};
     S.dashboard.forEach(d => dashMap[d.topic] = d);
 
-    // Generate cards for all topics
+    // Group topics by parent (for time subsections)
+    const grouped = {};
     Object.entries(TOPICS).forEach(([key, topic]) => {
-      const data = dashMap[key] || { topic: key, completed: false, stars: 0 };
-      const card = document.createElement('div');
-      card.className = `topic-card ${topic.pill}-card`;
-      card.id = `card-${key}`;
-      if (data.completed) card.classList.add('done');
+      const parent = topic.parent || key;
+      if (!grouped[parent]) grouped[parent] = [];
+      grouped[parent].push([key, topic]);
+    });
 
-      card.innerHTML = `
-        <div class="t-icon">${topic.icon}</div>
-        <div class="t-info">
-          <div class="t-name">${topic.label}</div>
-          <div class="t-stars" id="stars-${key}">${stars(data.stars)}</div>
-        </div>
-        <div class="t-badge" id="badge-${key}" style="display:${data.completed ? '' : 'none'}">Done ✓</div>
-      `;
-      card.onclick = () => startTopic(key);
-      container.appendChild(card);
+    // Render grouped topics
+    Object.entries(grouped).forEach(([parentName, items]) => {
+      // Create parent section if multiple items (time subsections)
+      if (items.length > 1 && items[0][1].parent) {
+        const section = document.createElement('div');
+        section.style.marginBottom = '20px';
+
+        // Parent header
+        const header = document.createElement('div');
+        header.style.fontSize = '14px';
+        header.style.color = 'var(--muted)';
+        header.style.textTransform = 'uppercase';
+        header.style.letterSpacing = '.06em';
+        header.style.marginBottom = '10px';
+        header.style.marginLeft = '8px';
+        header.style.fontWeight = '600';
+        header.textContent = parentName;
+        section.appendChild(header);
+
+        // Subsection cards
+        const subsecContainer = document.createElement('div');
+        subsecContainer.style.display = 'flex';
+        subsecContainer.style.flexDirection = 'column';
+        subsecContainer.style.gap = '10px';
+
+        items.forEach(([key, topic]) => {
+          const data = dashMap[key] || { topic: key, completed: false, stars: 0 };
+          const card = document.createElement('div');
+          card.className = `topic-card ${topic.pill}-card`;
+          card.id = `card-${key}`;
+          if (data.completed) card.classList.add('done');
+
+          card.innerHTML = `
+            <div class="t-icon">${topic.icon}</div>
+            <div class="t-info">
+              <div class="t-name">${topic.label}</div>
+              <div class="t-stars" id="stars-${key}">${stars(data.stars)}</div>
+            </div>
+            <div class="t-badge" id="badge-${key}" style="display:${data.completed ? '' : 'none'}">Done ✓</div>
+          `;
+          card.onclick = () => startTopic(key);
+          subsecContainer.appendChild(card);
+        });
+
+        section.appendChild(subsecContainer);
+        container.appendChild(section);
+      } else {
+        // Single item (regular topic)
+        const [key, topic] = items[0];
+        const data = dashMap[key] || { topic: key, completed: false, stars: 0 };
+        const card = document.createElement('div');
+        card.className = `topic-card ${topic.pill}-card`;
+        card.id = `card-${key}`;
+        if (data.completed) card.classList.add('done');
+
+        card.innerHTML = `
+          <div class="t-icon">${topic.icon}</div>
+          <div class="t-info">
+            <div class="t-name">${topic.label}</div>
+            <div class="t-stars" id="stars-${key}">${stars(data.stars)}</div>
+          </div>
+          <div class="t-badge" id="badge-${key}" style="display:${data.completed ? '' : 'none'}">Done ✓</div>
+        `;
+        card.onclick = () => startTopic(key);
+        container.appendChild(card);
+      }
     });
   }
 
