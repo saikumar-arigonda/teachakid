@@ -336,7 +336,8 @@
   </div>
 
 <script>
-  const BFF = 'http://localhost:3000';
+  // Dynamically get the API URL - works on localhost, IP addresses, and domain names
+  const BFF = `${window.location.protocol}//${window.location.hostname}:${window.location.port || 3000}`;
 
   // ── State ──
   const S = {
