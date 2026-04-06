@@ -130,9 +130,45 @@
       border-bottom: 1px solid var(--border); text-align: left; }
     .answers-table td { padding: 10px 10px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.04); }
     .answers-table tr:last-child td { border-bottom: none; }
-    .correct-chip { color: var(--green); font-weight: 700; }
-    .wrong-chip { color: var(--red); font-weight: 700; }
+    .correct-chip { color: var(--green); font-weight: 700; cursor: pointer; transition: opacity .2s; }
+    .correct-chip:hover { opacity: .7; }
+    .wrong-chip { color: var(--red); font-weight: 700; cursor: pointer; transition: opacity .2s; }
+    .wrong-chip:hover { opacity: .7; }
     .no-data { text-align: center; color: var(--muted); padding: 32px; font-size: 15px; }
+
+    /* ── QUESTION MODAL ── */
+    .question-modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,.7); z-index: 200; align-items: center; justify-content: center;
+    }
+    .question-modal.open { display: flex; }
+    .question-modal-content {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;
+    }
+    .question-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .question-modal-header h3 { font-size: 18px; font-weight: 700; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; padding: 0; width: 30px; height: 30px; }
+    .close-btn:hover { color: var(--text); }
+    .question-visual { text-align: center; margin: 20px 0; min-height: 150px; display: flex; align-items: center; justify-content: center; }
+    .question-text { font-size: 18px; font-weight: 600; margin: 20px 0; text-align: center; }
+    .question-options {
+      display: flex; flex-direction: column; gap: 10px; margin: 20px 0;
+      border-top: 1px solid var(--border); padding-top: 20px;
+    }
+    .option-btn {
+      padding: 12px; border: 1px solid var(--border); border-radius: 12px; text-align: left;
+      background: rgba(255,255,255,.04); color: var(--text); cursor: default; transition: background .15s;
+    }
+    .option-btn.correct { background: rgba(48,209,88,.15); border-color: rgba(48,209,88,.3); color: var(--green); }
+    .option-btn.wrong { background: rgba(255,69,58,.15); border-color: rgba(255,69,58,.3); color: var(--red); }
+    .answer-summary {
+      margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 20px;
+    }
+    .answer-block { flex: 1; }
+    .answer-label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .answer-value { font-size: 16px; font-weight: 700; margin-top: 6px; }
 
     @media(max-width:700px) {
       .summary-strip { grid-template-columns: 1fr 1fr; }
@@ -249,6 +285,33 @@
       </div>
       <div id="detail-body">
         <p class="no-data">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUESTION DETAIL MODAL ══ -->
+  <div class="question-modal" id="question-modal" onclick="if(event.target===this)closeQuestionModal()">
+    <div class="question-modal-content">
+      <div class="question-modal-header">
+        <h3>Question Details</h3>
+        <button class="close-btn" onclick="closeQuestionModal()">✕</button>
+      </div>
+      <div id="question-visual" class="question-visual"></div>
+      <div class="question-text" id="question-text"></div>
+      <div class="question-options" id="question-options"></div>
+      <div class="answer-summary">
+        <div class="answer-block">
+          <div class="answer-label">Student's Answer</div>
+          <div class="answer-value" id="student-answer"></div>
+        </div>
+        <div class="answer-block">
+          <div class="answer-label">Correct Answer</div>
+          <div class="answer-value" id="correct-answer"></div>
+        </div>
+        <div class="answer-block">
+          <div class="answer-label">Result</div>
+          <div class="answer-value" id="answer-result"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -375,6 +438,94 @@
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
+  // ── QUESTION MODAL ──
+  function showQuestion(q) {
+    const modal = document.getElementById('question-modal');
+    const vd = q.visual_data ? (typeof q.visual_data === 'string' ? JSON.parse(q.visual_data) : q.visual_data) : null;
+    const opts = Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]');
+
+    // Render visual
+    const visualDiv = document.getElementById('question-visual');
+    if (q.question_type === 'clock' && vd) {
+      visualDiv.innerHTML = renderClock(vd.hours, vd.minutes);
+    } else if (q.question_type === 'coins' && vd?.coins) {
+      visualDiv.innerHTML = renderCoins(vd.coins);
+    } else if (vd?.month) {
+      visualDiv.innerHTML = renderCalendar(vd.month, vd.year, vd.highlight);
+    } else {
+      visualDiv.innerHTML = '<p style="color:var(--muted)">No visual for this question</p>';
+    }
+
+    // Question text
+    document.getElementById('question-text').textContent = q.question_text;
+
+    // Options
+    const optDiv = document.getElementById('question-options');
+    optDiv.innerHTML = opts.map(opt => {
+      let className = 'option-btn';
+      if (opt === q.correct_answer) className += ' correct';
+      else if (opt === q.answer_given && opt !== q.correct_answer) className += ' wrong';
+      return `<div class="${className}">${escHtml(opt)}</div>`;
+    }).join('');
+
+    // Answer summary
+    document.getElementById('student-answer').textContent = escHtml(q.answer_given || '—');
+    document.getElementById('correct-answer').textContent = escHtml(q.correct_answer);
+    document.getElementById('answer-result').textContent = q.is_correct ? '✓ Correct' : '✗ Wrong';
+    document.getElementById('answer-result').style.color = q.is_correct ? 'var(--green)' : 'var(--red)';
+
+    modal.classList.add('open');
+  }
+
+  function closeQuestionModal() {
+    document.getElementById('question-modal').classList.remove('open');
+  }
+
+  // Reuse clock rendering from student.html (simplified)
+  function renderClock(h, m, size=150) {
+    const cx = size/2, cy = size/2, r = size/2 - 10;
+    let html = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="max-width:100%">`;
+    html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="white" stroke="#999" stroke-width="2"/>`;
+    for (let i = 0; i < 12; i++) {
+      const ang = (i * 30 - 90) * Math.PI / 180;
+      const x1 = cx + r * 0.9 * Math.cos(ang);
+      const y1 = cy + r * 0.9 * Math.sin(ang);
+      const x2 = cx + r * 0.8 * Math.cos(ang);
+      const y2 = cy + r * 0.8 * Math.sin(ang);
+      html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="2"/>`;
+    }
+    // Hour hand
+    const hAng = ((h % 12) * 30 + m * 0.5 - 90) * Math.PI / 180;
+    html += `<line x1="${cx}" y1="${cy}" x2="${cx + r*0.5*Math.cos(hAng)}" y2="${cy + r*0.5*Math.sin(hAng)}" stroke="#000" stroke-width="4" stroke-linecap="round"/>`;
+    // Minute hand
+    const mAng = (m * 6 - 90) * Math.PI / 180;
+    html += `<line x1="${cx}" y1="${cy}" x2="${cx + r*0.7*Math.cos(mAng)}" y2="${cy + r*0.7*Math.sin(mAng)}" stroke="#000" stroke-width="3" stroke-linecap="round"/>`;
+    html += `<circle cx="${cx}" cy="${cy}" r="5" fill="#000"/>`;
+    html += `</svg>`;
+    return html;
+  }
+
+  function renderCoins(coins) {
+    return coins.map(c => {
+      const val = {penny:'1¢', nickel:'5¢', dime:'10¢', quarter:'25¢'}[c.type] || '?';
+      return `<span style="font-size:48px;margin:0 4px" title="${c.type}">🪙${val}</span>`;
+    }).join('') || '—';
+  }
+
+  function renderCalendar(m, y, h) {
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const date = new Date(y, m-1, 1);
+    let html = `<div style="text-align:center"><div style="font-size:14px;font-weight:700;margin:10px 0">${['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]} ${y}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:100%;max-width:200px;margin:0 auto">`;
+    days.forEach(d => html += `<div style="font-size:11px;font-weight:600;color:var(--muted)">${d}</div>`);
+    for (let i = 0; i < date.getDay(); i++) html += `<div></div>`;
+    for (let day = 1; day <= new Date(y, m, 0).getDate(); day++) {
+      const bg = h === day ? 'rgba(0,113,227,.3)' : 'transparent';
+      html += `<div style="padding:4px;background:${bg};border-radius:6px;font-size:12px">${day}</div>`;
+    }
+    html += `</div></div>`;
+    return html;
+  }
+
   // ── ADD STUDENT ──
   async function addStudent() {
     const name = document.getElementById('new-name').value.trim();
@@ -435,12 +586,12 @@
 
       const answerRows = session.answers?.length
         ? session.answers.map((a, i) => `
-          <tr>
+          <tr style="cursor:pointer" onclick="showQuestion(${JSON.stringify(a).replace(/"/g, '&quot;')})">
             <td style="color:var(--muted)">${i+1}</td>
             <td>${escHtml(a.question_text)}</td>
             <td>${escHtml(a.answer_given || '—')}</td>
             <td>${escHtml(a.correct_answer)}</td>
-            <td class="${a.is_correct?'correct-chip':'wrong-chip'}">${a.is_correct?'✓ Correct':'✗ Wrong'}</td>
+            <td class="${a.is_correct?'correct-chip':'wrong-chip'}" title="Click to see question visual">${a.is_correct?'✓ Correct':'✗ Wrong'}</td>
             <td style="color:var(--muted)">${fmtTime(a.time_spent_secs)}</td>
           </tr>`).join('')
         : `<tr><td colspan="6" class="no-data">No answers recorded.</td></tr>`;
