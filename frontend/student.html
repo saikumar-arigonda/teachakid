@@ -119,9 +119,18 @@
       border-radius: 3px; margin-bottom: 20px; overflow: hidden;
     }
     .progress-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+    .fill-skip { background: #5ac8fa; }
+    .fill-place { background: #ff9500; }
+    .fill-add { background: #34c759; }
+    .fill-sub { background: #ff3b30; }
+    .fill-mul { background: #af52de; }
+    .fill-frac { background: #ffcc00; }
+    .fill-meas { background: #00b894; }
     .fill-time { background: var(--blue); }
-    .fill-calendar { background: var(--green); }
     .fill-money { background: var(--yellow); }
+    .fill-geom { background: #ff6b6b; }
+    .fill-graph { background: #4ecdc4; }
+    .fill-word { background: #a29bfe; }
     .question-card {
       width: 100%; background: var(--card); border: 1px solid var(--border);
       border-radius: 28px; padding: 28px 24px;
@@ -255,32 +264,7 @@
       <h2>Hello, <span id="student-name">Friend</span>!</h2>
       <div class="date" id="today-date"></div>
     </div>
-    <div class="topic-cards">
-      <div class="topic-card time-card" id="card-time" onclick="startTopic('time')">
-        <div class="t-icon">🕐</div>
-        <div class="t-info">
-          <div class="t-name">Telling Time</div>
-          <div class="t-stars" id="stars-time">☆☆☆☆☆</div>
-        </div>
-        <div class="t-badge" id="badge-time" style="display:none">Done ✓</div>
-      </div>
-      <div class="topic-card calendar-card" id="card-calendar" onclick="startTopic('calendar')">
-        <div class="t-icon">📅</div>
-        <div class="t-info">
-          <div class="t-name">Calendar Skills</div>
-          <div class="t-stars" id="stars-calendar">☆☆☆☆☆</div>
-        </div>
-        <div class="t-badge" id="badge-calendar" style="display:none">Done ✓</div>
-      </div>
-      <div class="topic-card money-card" id="card-money" onclick="startTopic('money')">
-        <div class="t-icon">💰</div>
-        <div class="t-info">
-          <div class="t-name">Counting Money</div>
-          <div class="t-stars" id="stars-money">☆☆☆☆☆</div>
-        </div>
-        <div class="t-badge" id="badge-money" style="display:none">Done ✓</div>
-      </div>
-    </div>
+    <div class="topic-cards" id="topic-cards-container"></div>
   </div>
 
   <!-- ══ WORKSHEET SCREEN ══ -->
@@ -350,9 +334,18 @@
 
   // ── Helpers ──
   const TOPICS = {
-    time:     { label: 'Telling Time',    icon: '🕐', pill: 'time',     fill: 'fill-time' },
-    calendar: { label: 'Calendar Skills', icon: '📅', pill: 'calendar', fill: 'fill-calendar' },
-    money:    { label: 'Counting Money',  icon: '💰', pill: 'money',    fill: 'fill-money' },
+    skip_count:  { label: 'Skip Counting',        icon: '🔢', pill: 'skip-count',  fill: 'fill-skip' },
+    place_value: { label: 'Place Value',          icon: '🏠', pill: 'place-value', fill: 'fill-place' },
+    addition:    { label: 'Addition',             icon: '➕', pill: 'addition',    fill: 'fill-add' },
+    subtraction: { label: 'Subtraction',          icon: '➖', pill: 'subtraction', fill: 'fill-sub' },
+    multiply:    { label: 'Multiplication',       icon: '✖️', pill: 'multiply',    fill: 'fill-mul' },
+    fractions:   { label: 'Fractions',            icon: '🍰', pill: 'fractions',   fill: 'fill-frac' },
+    measurement: { label: 'Measurement',          icon: '📏', pill: 'measurement', fill: 'fill-meas' },
+    time:        { label: 'Telling Time',         icon: '🕐', pill: 'time',        fill: 'fill-time' },
+    money:       { label: 'Counting Money',       icon: '💰', pill: 'money',       fill: 'fill-money' },
+    geometry:    { label: 'Geometry',             icon: '🔷', pill: 'geometry',    fill: 'fill-geom' },
+    graphing:    { label: 'Data & Graphing',      icon: '📊', pill: 'graphing',    fill: 'fill-graph' },
+    word_prob:   { label: 'Word Problems',        icon: '📖', pill: 'word-prob',   fill: 'fill-word' },
   };
   const CORRECT_MSG = ['Great job! 🎉','You got it! ⭐','Fantastic! 🌟','Awesome! 🎊','Way to go! 👏','Yes! That\'s it! 💫'];
   const WRONG_MSG   = ['Almost there!','Good try!','Keep going!','You can do it!'];
@@ -448,21 +441,40 @@
       const res = await fetch(`${BFF}/api/student/dashboard?studentId=${S.student.id}`);
       const data = await res.json();
       S.dashboard = data.topics;
-      renderDashboard();
     } catch {
-      S.dashboard = ['time','calendar','money'].map(t => ({ topic:t, completed:false, score:0, total:5, stars:0 }));
-      renderDashboard();
+      // Initialize all topics with default values
+      S.dashboard = Object.keys(TOPICS).map(t => ({ topic:t, completed:false, score:0, total:5, stars:0 }));
     }
+    renderDashboard();
     showScreen('s-dashboard');
   }
 
   function renderDashboard() {
-    S.dashboard.forEach(({ topic, completed, stars: s }) => {
-      document.getElementById(`stars-${topic}`).textContent = stars(s);
-      const badge = document.getElementById(`badge-${topic}`);
-      const card  = document.getElementById(`card-${topic}`);
-      badge.style.display = completed ? '' : 'none';
-      card.classList.toggle('done', completed);
+    const container = document.getElementById('topic-cards-container');
+    container.innerHTML = '';
+
+    // Create a map for quick dashboard lookup
+    const dashMap = {};
+    S.dashboard.forEach(d => dashMap[d.topic] = d);
+
+    // Generate cards for all topics
+    Object.entries(TOPICS).forEach(([key, topic]) => {
+      const data = dashMap[key] || { topic: key, completed: false, stars: 0 };
+      const card = document.createElement('div');
+      card.className = `topic-card ${topic.pill}-card`;
+      card.id = `card-${key}`;
+      if (data.completed) card.classList.add('done');
+
+      card.innerHTML = `
+        <div class="t-icon">${topic.icon}</div>
+        <div class="t-info">
+          <div class="t-name">${topic.label}</div>
+          <div class="t-stars" id="stars-${key}">${stars(data.stars)}</div>
+        </div>
+        <div class="t-badge" id="badge-${key}" style="display:${data.completed ? '' : 'none'}">Done ✓</div>
+      `;
+      card.onclick = () => startTopic(key);
+      container.appendChild(card);
     });
   }
 

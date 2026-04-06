@@ -149,6 +149,9 @@ async function initStudentDB() {
     await seedTimeQuestions();
   }
 
+  // Seed all new K5 Learning topics
+  await seedAllTopics();
+
   console.log('✅ Student DB initialized');
 }
 
@@ -270,6 +273,214 @@ async function seedTimeQuestions() {
   console.log(`✅ ${qs.length} time questions seeded`);
 }
 
+async function seedAllTopics() {
+  const topics = [
+    { name: 'skip_count', fn: seedSkipCounting },
+    { name: 'place_value', fn: seedPlaceValue },
+    { name: 'addition', fn: seedAddition },
+    { name: 'subtraction', fn: seedSubtraction },
+    { name: 'multiply', fn: seedMultiplication },
+    { name: 'fractions', fn: seedFractions },
+    { name: 'measurement', fn: seedMeasurement },
+    { name: 'money', fn: seedMoney },
+    { name: 'geometry', fn: seedGeometry },
+    { name: 'graphing', fn: seedGraphing },
+    { name: 'word_prob', fn: seedWordProblems },
+  ];
+
+  for (const { name, fn } of topics) {
+    const count = await pool.query(`SELECT COUNT(*) FROM questions WHERE topic=$1`, [name]);
+    if (parseInt(count.rows[0].count) === 0) await fn();
+  }
+}
+
+async function seedSkipCounting() {
+  const qs = [
+    ['multiple_choice','Skip count by 2. What comes next? 2, 4, 6, ___',null,['7','8','9','10'],'8'],
+    ['multiple_choice','Skip count by 5. What comes next? 5, 10, 15, ___',null,['20','25','30','35'],'20'],
+    ['multiple_choice','Skip count by 10. What comes next? 10, 20, 30, ___',null,['35','40','50','55'],'40'],
+    ['multiple_choice','Skip count by 3. What comes next? 3, 6, 9, ___',null,['10','11','12','13'],'12'],
+    ['multiple_choice','Skip count by 2. What comes next? 8, 10, 12, ___',null,['13','14','15','16'],'14'],
+    ['multiple_choice','Skip count by 5. What comes next? 20, 25, 30, ___',null,['32','33','34','35'],'35'],
+    ['multiple_choice','Skip count by 10. What comes next? 40, 50, 60, ___',null,['65','70','80','85'],'70'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['skip_count', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Skip counting questions seeded');
+}
+
+async function seedPlaceValue() {
+  const qs = [
+    ['multiple_choice','What is 3 tens + 5 ones?',null,['35','53','305','350'],'35'],
+    ['multiple_choice','In the number 47, the 4 is in the ___ place.',null,['ones','tens','hundreds','thousands'],'tens'],
+    ['multiple_choice','In the number 82, the 2 is in the ___ place.',null,['ones','tens','hundreds','thousands'],'ones'],
+    ['multiple_choice','How many tens are in 50?',null,['3','4','5','6'],'5'],
+    ['multiple_choice','What is the same as 2 tens + 8 ones?',null,['28','82','208','280'],'28'],
+    ['multiple_choice','In the number 64, what is the value of the 6?',null,['6','60','600','6000'],'60'],
+    ['multiple_choice','Which number has 3 in the tens place?',null,['31','13','130','310'],'31'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['place_value', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Place value questions seeded');
+}
+
+async function seedAddition() {
+  const qs = [
+    ['multiple_choice','2 + 3 = ___',null,['4','5','6','7'],'5'],
+    ['multiple_choice','4 + 5 = ___',null,['8','9','10','11'],'9'],
+    ['multiple_choice','7 + 6 = ___',null,['11','12','13','14'],'13'],
+    ['multiple_choice','12 + 8 = ___',null,['18','19','20','21'],'20'],
+    ['multiple_choice','15 + 7 = ___',null,['21','22','23','24'],'22'],
+    ['multiple_choice','23 + 14 = ___',null,['35','36','37','38'],'37'],
+    ['multiple_choice','32 + 25 = ___',null,['56','57','58','59'],'57'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['addition', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Addition questions seeded');
+}
+
+async function seedSubtraction() {
+  const qs = [
+    ['multiple_choice','5 - 2 = ___',null,['2','3','4','5'],'3'],
+    ['multiple_choice','9 - 4 = ___',null,['4','5','6','7'],'5'],
+    ['multiple_choice','10 - 3 = ___',null,['6','7','8','9'],'7'],
+    ['multiple_choice','15 - 6 = ___',null,['8','9','10','11'],'9'],
+    ['multiple_choice','20 - 8 = ___',null,['11','12','13','14'],'12'],
+    ['multiple_choice','28 - 12 = ___',null,['15','16','17','18'],'16'],
+    ['multiple_choice','35 - 14 = ___',null,['19','20','21','22'],'21'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['subtraction', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Subtraction questions seeded');
+}
+
+async function seedMultiplication() {
+  const qs = [
+    ['multiple_choice','2 × 3 = ___',null,['5','6','7','8'],'6'],
+    ['multiple_choice','3 × 4 = ___',null,['10','11','12','13'],'12'],
+    ['multiple_choice','5 × 2 = ___',null,['9','10','11','12'],'10'],
+    ['multiple_choice','4 × 5 = ___',null,['18','19','20','21'],'20'],
+    ['multiple_choice','2 × 8 = ___',null,['14','15','16','17'],'16'],
+    ['multiple_choice','3 × 6 = ___',null,['16','17','18','19'],'18'],
+    ['multiple_choice','5 × 5 = ___',null,['23','24','25','26'],'25'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['multiply', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Multiplication questions seeded');
+}
+
+async function seedFractions() {
+  const qs = [
+    ['multiple_choice','How many halves are in one whole?',null,['1','2','3','4'],'2'],
+    ['multiple_choice','1/2 is ___ than 1/4.',null,['smaller','larger','equal to','less than'],'larger'],
+    ['multiple_choice','Which is bigger: 1/3 or 1/2?',null,['1/3','1/2','equal','neither'],'1/2'],
+    ['multiple_choice','How many quarters are in one whole?',null,['2','3','4','5'],'4'],
+    ['multiple_choice','1/4 means ___ equal parts.',null,['2','3','4','5'],'4'],
+    ['multiple_choice','Which fraction is smallest: 1/2, 1/3, 1/4?',null,['1/2','1/3','1/4','equal'],'1/4'],
+    ['multiple_choice','If you eat 1/2 of a pizza, how much is left?',null,['1/2','1/3','1/4','0'],'1/2'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['fractions', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Fractions questions seeded');
+}
+
+async function seedMeasurement() {
+  const qs = [
+    ['multiple_choice','Which is longer: 1 foot or 1 inch?',null,['foot','inch','equal','unknown'],'foot'],
+    ['multiple_choice','How many inches are in 1 foot?',null,['10','12','15','20'],'12'],
+    ['multiple_choice','A ruler is usually ___ inches long.',null,['6','12','18','24'],'12'],
+    ['multiple_choice','Which is heavier: 1 pound or 1 ounce?',null,['pound','ounce','equal','unknown'],'pound'],
+    ['multiple_choice','How many centimeters are in 1 meter?',null,['50','75','100','200'],'100'],
+    ['multiple_choice','A door is about 7 ___ tall.',null,['inches','feet','yards','miles'],'feet'],
+    ['multiple_choice','This pencil is about ___ inches long.',null,['3','6','12','24'],'6'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['measurement', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Measurement questions seeded');
+}
+
+async function seedMoney() {
+  const qs = [
+    ['multiple_choice','How much is a penny worth?',null,['1¢','5¢','10¢','25¢'],'1¢'],
+    ['multiple_choice','How much is a nickel worth?',null,['1¢','5¢','10¢','25¢'],'5¢'],
+    ['multiple_choice','How much is a dime worth?',null,['1¢','5¢','10¢','25¢'],'10¢'],
+    ['multiple_choice','How much is a quarter worth?',null,['1¢','5¢','10¢','25¢'],'25¢'],
+    ['multiple_choice','2 dimes = ___ cents',null,['10','15','20','25'],'20'],
+    ['multiple_choice','3 nickels = ___ cents',null,['10','15','20','25'],'15'],
+    ['multiple_choice','How many pennies = 1 dime?',null,['5','10','15','20'],'10'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['money', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Money questions seeded');
+}
+
+async function seedGeometry() {
+  const qs = [
+    ['multiple_choice','How many sides does a triangle have?',null,['2','3','4','5'],'3'],
+    ['multiple_choice','How many sides does a square have?',null,['3','4','5','6'],'4'],
+    ['multiple_choice','How many sides does a circle have?',null,['0','1','2','infinite'],'0'],
+    ['multiple_choice','Which shape has 5 sides?',null,['square','pentagon','hexagon','triangle'],'pentagon'],
+    ['multiple_choice','Which shape has 6 sides?',null,['pentagon','hexagon','octagon','triangle'],'hexagon'],
+    ['multiple_choice','A ball is shaped like a ___.',null,['cube','circle','sphere','cone'],'sphere'],
+    ['multiple_choice','Which has the most sides?',null,['triangle','square','pentagon','hexagon'],'hexagon'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['geometry', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Geometry questions seeded');
+}
+
+async function seedGraphing() {
+  const qs = [
+    ['multiple_choice','Which symbol shows we collected data? ◯ ☐ ✓',null,['◯','☐','✓','?'],'✓'],
+    ['multiple_choice','In a bar graph, taller bars mean ___.',null,['more','less','equal','unknown'],'more'],
+    ['multiple_choice','Apples ▢▢▢ Oranges ▢▢. How many apples?',null,['1','2','3','4'],'3'],
+    ['multiple_choice','In a picture graph, each ◯ = 1. How many ◯◯◯?',null,['1','2','3','4'],'3'],
+    ['multiple_choice','Which type shows data with pictures?',null,['bar graph','tally','picture graph','line graph'],'picture graph'],
+    ['multiple_choice','A tally mark ✓ counts as ___.',null,['1','2','3','5'],'1'],
+    ['multiple_choice','In a tally, five marks look like ✓✓✓✓⁄. This is ___ marks.',null,['4','5','6','10'],'5'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['graphing', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Graphing questions seeded');
+}
+
+async function seedWordProblems() {
+  const qs = [
+    ['multiple_choice','Sam has 3 apples. He gets 2 more. How many does he have?',null,['4','5','6','7'],'5'],
+    ['multiple_choice','There are 8 birds on a tree. 3 fly away. How many are left?',null,['4','5','6','7'],'5'],
+    ['multiple_choice','Maria has 5 stickers. She buys 4 more. How many total?',null,['8','9','10','11'],'9'],
+    ['multiple_choice','There are 12 cookies. You eat 5. How many are left?',null,['6','7','8','9'],'7'],
+    ['multiple_choice','John has 4 toy cars. His dad gives him 3 more. How many does he have now?',null,['5','6','7','8'],'7'],
+    ['multiple_choice','There are 10 crayons in a box. 2 break. How many work?',null,['7','8','9','10'],'8'],
+    ['multiple_choice','Sarah has 6 books. She gets 4 more. How many books does she have?',null,['8','9','10','11'],'10'],
+  ];
+  for (const [type, text, visual, options, answer] of qs) {
+    await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
+      ['word_prob', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
+  }
+  console.log('✅ Word problems questions seeded');
+}
+
 initStudentDB().catch(err => console.error('❌ Student DB init error:', err));
 
 // ─── Student Routes ───────────────────────────────────────────────────────────
@@ -309,12 +520,15 @@ app.get('/api/student/dashboard', async (req, res) => {
        FROM sessions WHERE student_id=$1 AND date=CURRENT_DATE
        ORDER BY topic, id DESC`, [studentId]
     );
-    const topics = ['time','calendar','money'].map(topic => {
-      const s = sessions.rows.find(r => r.topic === topic);
+    // Get all available topics from the database
+    const allTopics = await pool.query('SELECT DISTINCT topic FROM questions ORDER BY topic');
+    const topics = allTopics.rows.map(r => r.topic).map(topic => {
+      const s = sessions.rows.find(row => row.topic === topic);
       const total = s?.total_questions || 5;
       const score = s?.score || 0;
-      return { topic, completed: s?.completed || false, score, total,
-        stars: s ? Math.round((score / total) * 5) : 0 };
+      const completed = s?.completed || false;
+      const stars = completed ? Math.round((score / total) * 5) : 0;
+      return { topic, completed, score, total, stars };
     });
     res.json({ name: st.rows[0]?.name, topics });
   } catch (err) { res.status(500).json({ error: err.message }); }
