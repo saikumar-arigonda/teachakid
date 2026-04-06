@@ -382,16 +382,26 @@
   }
 
   function getEstimatedTime(topic) {
-    // 2.5 minutes per question * 15 questions = 37-38 minutes
-    // Rounded to 35-40 for nice numbers based on topic difficulty
+    // Realistic time estimates based on difficulty level
     const estimates = {
-      'time_basics': 25,      // 10 questions * 2.5 min
-      'time_minutes': 40,     // 15 questions * 2.5 min
-      'time_ampm': 40,        // 15 questions * 2.5 min
-      'time_seasons': 35,     // 15 questions * 2.5 min
+      'time_basics': 8,       // 10 questions * 0.8 min (very simple)
+      'time_minutes': 15,     // 15 questions * 1 min
+      'time_ampm': 20,        // 15 questions * 1.3 min (more thinking)
+      'time_seasons': 12,     // 15 questions * 0.8 min (simple)
+      'skip_count': 12,       // 15 questions * 0.8 min
+      'place_value': 15,      // 15 questions * 1 min
+      'addition': 12,         // 15 questions * 0.8 min
+      'subtraction': 12,      // 15 questions * 0.8 min
+      'multiply': 15,         // 15 questions * 1 min
+      'fractions': 18,        // 15 questions * 1.2 min
+      'measurement': 15,      // 15 questions * 1 min
+      'money': 12,            // 15 questions * 0.8 min
+      'geometry': 12,         // 15 questions * 0.8 min
+      'graphing': 15,         // 15 questions * 1 min
+      'word_prob': 20,        // 15 questions * 1.3 min (requires reading)
     };
-    // Default: 15 questions * 2.5 minutes
-    return estimates[topic] || 38;
+    // Default: 15 questions * 1 minute
+    return estimates[topic] || 15;
   }
 
   // ── Init: populate student dropdown ──
