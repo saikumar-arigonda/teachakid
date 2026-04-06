@@ -718,7 +718,8 @@ app.get('/api/teacher/student-detail', async (req, res) => {
     );
     const sessionsWithAnswers = await Promise.all(sessions.rows.map(async session => {
       const answers = await pool.query(
-        `SELECT sa.answer_given, sa.correct_answer, sa.is_correct, sa.time_spent_secs, q.question_text
+        `SELECT sa.answer_given, sa.correct_answer, sa.is_correct, sa.time_spent_secs,
+                q.question_text, q.question_type, q.visual_data, q.options
          FROM session_answers sa JOIN questions q ON q.id=sa.question_id
          WHERE sa.session_id=$1 ORDER BY sa.answered_at`, [session.id]
       );
