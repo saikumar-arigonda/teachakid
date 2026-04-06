@@ -87,6 +87,7 @@
     .topic-card .t-info { flex: 1; }
     .topic-card .t-name { font-size: 22px; font-weight: 700; }
     .topic-card .t-stars { font-size: 18px; margin-top: 4px; }
+    .topic-card .t-time { font-size: 13px; color: var(--muted); margin-top: 8px; display: flex; align-items: center; gap: 4px; }
     .topic-card .t-badge {
       font-size: 12px; padding: 4px 10px; border-radius: 10px; font-weight: 700;
       background: rgba(48,209,88,.2); color: var(--green); border: 1px solid rgba(48,209,88,.3);
@@ -275,7 +276,12 @@
     <div class="ws-header">
       <button class="back-btn" onclick="goToDashboard()">← Back</button>
       <span class="q-counter" id="q-counter">Question 1 of 5</span>
-      <span class="topic-pill" id="topic-pill">🕐 Time</span>
+      <div style="display:flex; gap:12px; align-items:center">
+        <span class="topic-pill" id="topic-pill">🕐 Time</span>
+        <span style="font-size:13px; color:var(--muted); padding:6px 12px; background:rgba(255,255,255,.06); border-radius:8px; border:1px solid var(--border)">
+          ⏱️ <span id="est-time">~38 min</span>
+        </span>
+      </div>
     </div>
     <div class="progress-track">
       <div class="progress-fill" id="progress-fill" style="width:0%"></div>
@@ -373,6 +379,19 @@
   function fmtTime(secs) {
     const m = Math.floor(secs / 60), s = secs % 60;
     return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  }
+
+  function getEstimatedTime(topic) {
+    // 2.5 minutes per question * 15 questions = 37-38 minutes
+    // Rounded to 35-40 for nice numbers based on topic difficulty
+    const estimates = {
+      'time_basics': 25,      // 10 questions * 2.5 min
+      'time_minutes': 40,     // 15 questions * 2.5 min
+      'time_ampm': 40,        // 15 questions * 2.5 min
+      'time_seasons': 35,     // 15 questions * 2.5 min
+    };
+    // Default: 15 questions * 2.5 minutes
+    return estimates[topic] || 38;
   }
 
   // ── Init: populate student dropdown ──
@@ -504,11 +523,13 @@
           card.id = `card-${key}`;
           if (data.completed) card.classList.add('done');
 
+          const estTime = getEstimatedTime(key);
           card.innerHTML = `
             <div class="t-icon">${topic.icon}</div>
             <div class="t-info">
               <div class="t-name">${topic.label}</div>
               <div class="t-stars" id="stars-${key}">${stars(data.stars)}</div>
+              <div class="t-time">⏱️ About ${estTime} min</div>
             </div>
             <div class="t-badge" id="badge-${key}" style="display:${data.completed ? '' : 'none'}">Done ✓</div>
           `;
@@ -527,11 +548,13 @@
         card.id = `card-${key}`;
         if (data.completed) card.classList.add('done');
 
+        const estTime = getEstimatedTime(key);
         card.innerHTML = `
           <div class="t-icon">${topic.icon}</div>
           <div class="t-info">
             <div class="t-name">${topic.label}</div>
             <div class="t-stars" id="stars-${key}">${stars(data.stars)}</div>
+            <div class="t-time">⏱️ About ${estTime} min</div>
           </div>
           <div class="t-badge" id="badge-${key}" style="display:${data.completed ? '' : 'none'}">Done ✓</div>
         `;
@@ -551,6 +574,7 @@
     const t = TOPICS[topic];
     document.getElementById('topic-pill').textContent = `${t.icon} ${t.label}`;
     document.getElementById('topic-pill').className = `topic-pill ${t.pill}`;
+    document.getElementById('est-time').textContent = `~${getEstimatedTime(topic)} min`;
 
     try {
       const res = await fetch(`${BFF}/api/student/questions?studentId=${S.student.id}&topic=${topic}`);
