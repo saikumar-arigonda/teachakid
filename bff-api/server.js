@@ -612,6 +612,24 @@ app.post('/api/student/register', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+app.delete('/api/teacher/student/:studentId', async (req, res) => {
+  if (req.query.password !== (process.env.TEACHER_PASSWORD || 'teacher123'))
+    return res.status(401).json({ error: 'Unauthorized' });
+  const { studentId } = req.params;
+  try {
+    // Delete all session answers for this student
+    await pool.query(
+      'DELETE FROM session_answers WHERE session_id IN (SELECT id FROM sessions WHERE student_id=$1)',
+      [studentId]
+    );
+    // Delete all sessions for this student
+    await pool.query('DELETE FROM sessions WHERE student_id=$1', [studentId]);
+    // Delete the student
+    await pool.query('DELETE FROM students WHERE id=$1', [studentId]);
+    res.json({ ok: true, message: 'Student deleted successfully' });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.get('/api/student/dashboard', async (req, res) => {
   const { studentId } = req.query;
   try {

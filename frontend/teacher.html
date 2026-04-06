@@ -266,10 +266,11 @@
               <th>Total</th>
               <th>Time Spent</th>
               <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="progress-body">
-            <tr><td colspan="7" class="no-data">Loading...</td></tr>
+            <tr><td colspan="8" class="no-data">Loading...</td></tr>
           </tbody>
         </table>
       </div>
@@ -366,15 +367,15 @@
     const date = document.getElementById('date-picker').value ||
       new Date().toISOString().split('T')[0];
     const tbody = document.getElementById('progress-body');
-    tbody.innerHTML = '<tr><td colspan="7" class="no-data">Loading...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="no-data">Loading...</td></tr>';
 
     try {
       const res = await fetch(`${BFF}/api/teacher/progress?password=${encodeURIComponent(teacherPass)}&date=${date}`);
-      if (!res.ok) { tbody.innerHTML = '<tr><td colspan="7" class="no-data">Unauthorized</td></tr>'; return; }
+      if (!res.ok) { tbody.innerHTML = '<tr><td colspan="8" class="no-data">Unauthorized</td></tr>'; return; }
       const data = await res.json();
       renderProgress(data);
     } catch {
-      tbody.innerHTML = '<tr><td colspan="7" class="no-data">Cannot connect to server.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="no-data">Cannot connect to server.</td></tr>';
     }
   }
 
@@ -394,7 +395,7 @@
     const tbody = document.getElementById('progress-body');
 
     if (!data.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="no-data">No students registered yet. Add a student below.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="no-data">No students registered yet. Add a student below.</td></tr>';
       document.getElementById('sum-students').textContent = '0';
       document.getElementById('sum-complete').textContent = '0';
       document.getElementById('sum-avg').textContent = '—';
@@ -424,12 +425,13 @@
       const statusClass = statusDone===3 ? 'complete' : statusDone>0 ? 'partial' : 'none';
       const statusLabel = statusDone===3 ? '✓ All Done' : statusDone>0 ? `${statusDone}/3 Done` : 'Not Started';
 
-      return `<tr class="clickable" onclick="openDetail(${s.id}, '${escHtml(s.name)}')">
+      return `<tr class="clickable" onclick="if(event.target.tagName!=='BUTTON') openDetail(${s.id}, '${escHtml(s.name)}')">
         <td style="font-weight:600;font-size:15px">${escHtml(s.name)}</td>
         ${topicCells}
         <td style="font-weight:700">${s.totalQ||s.totalQuestions ? `${s.totalScore}/${s.totalQuestions}` : '—'}</td>
         <td style="color:var(--muted)">${fmtTime(s.totalTime)}</td>
         <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+        <td><button class="btn btn-danger" style="font-size:12px;padding:6px 10px" onclick="deleteStudent(${s.id}, '${escHtml(s.name)}', event)">Delete</button></td>
       </tr>`;
     }).join('');
   }
@@ -479,6 +481,29 @@
 
   function closeQuestionModal() {
     document.getElementById('question-modal').classList.remove('open');
+  }
+
+  // ── DELETE STUDENT ──
+  function deleteStudent(studentId, studentName, event) {
+    event.stopPropagation();
+    if (!confirm(`⚠️ Are you sure you want to DELETE ${studentName}?\n\nThis will remove:\n- All their practice sessions\n- All their answers\n- All their progress\n\nThis action CANNOT be undone.`)) {
+      return;
+    }
+
+    fetch(`http://localhost:3000/api/teacher/student/${studentId}?password=${encodeURIComponent(teacherPass)}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok) {
+        alert(`✓ ${studentName} has been deleted`);
+        initDashboard();
+      } else {
+        alert(`Error: ${data.error}`);
+      }
+    })
+    .catch(err => alert(`Error: ${err.message}`));
   }
 
   // Reuse clock rendering from student.html (simplified)
