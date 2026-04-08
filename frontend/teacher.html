@@ -277,6 +277,21 @@
     </div>
   </div>
 
+  <!-- ══ DATE PICKER MODAL ══ -->
+  <div class="overlay" id="date-picker-overlay" onclick="if(event.target===this) closeDatePicker()" style="display:none">
+    <div class="detail-panel" style="max-width:400px">
+      <div class="detail-header">
+        <h2>Select Date</h2>
+        <button class="btn btn-ghost" onclick="closeDatePicker()">✕</button>
+      </div>
+      <div style="padding: 20px">
+        <label style="font-size:13px; color:var(--muted); font-weight:600; text-transform:uppercase">Choose a date to view history:</label>
+        <input type="date" id="student-date-picker" style="width:100%; margin-top:12px; padding:12px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,.07); color:var(--text); font-size:16px">
+        <button class="btn btn-primary" style="width:100%; margin-top:16px; padding:12px" onclick="loadStudentDetail()">View History</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ══ STUDENT DETAIL OVERLAY ══ -->
   <div class="overlay" id="detail-overlay" onclick="closeDetail(event)">
     <div class="detail-panel" id="detail-panel">
@@ -583,14 +598,34 @@
   }
 
   // ── STUDENT DETAIL ──
+  // Global state for date picker
+  let selectedStudentId, selectedStudentName;
+
   async function openDetail(studentId, name) {
-    const date = document.getElementById('date-picker').value || new Date().toISOString().split('T')[0];
-    document.getElementById('detail-name').textContent = `${name} — ${new Date(date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+    // Store student info and show date picker
+    selectedStudentId = studentId;
+    selectedStudentName = name;
+
+    // Set default date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('student-date-picker').value = today;
+    document.getElementById('date-picker-overlay').style.display = 'flex';
+  }
+
+  function closeDatePicker() {
+    document.getElementById('date-picker-overlay').style.display = 'none';
+  }
+
+  async function loadStudentDetail() {
+    const date = document.getElementById('student-date-picker').value;
+    closeDatePicker();
+
+    document.getElementById('detail-name').textContent = `${selectedStudentName} — ${new Date(date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
     document.getElementById('detail-body').innerHTML = '<p class="no-data">Loading...</p>';
     document.getElementById('detail-overlay').classList.add('open');
 
     try {
-      const res = await fetch(`${BFF}/api/teacher/student-detail?password=${encodeURIComponent(teacherPass)}&studentId=${studentId}&date=${date}`);
+      const res = await fetch(`${BFF}/api/teacher/student-detail?password=${encodeURIComponent(teacherPass)}&studentId=${selectedStudentId}&date=${date}`);
       const data = await res.json();
       renderDetail(data);
     } catch {
