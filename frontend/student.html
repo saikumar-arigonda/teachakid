@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>Learning Time! 📚</title>
+  <title>Arjun's Learning Time 📚</title>
   <style>
     :root {
       --bg: #000;
@@ -70,10 +70,27 @@
     .error-msg { color: var(--red); font-size: 15px; text-align: center; margin-top: 12px; min-height: 22px; }
 
     /* ── DASHBOARD SCREEN ── */
-    .dash-greeting { text-align: center; margin-bottom: 32px; }
+    .dash-greeting { text-align: center; margin-bottom: 24px; }
     .dash-greeting .wave { font-size: 48px; }
     .dash-greeting h2 { font-size: 34px; font-weight: 800; letter-spacing: -.03em; margin-top: 4px; }
     .dash-greeting .date { font-size: 16px; color: var(--muted); margin-top: 6px; }
+    #dashboard-progress { margin-bottom: 28px; }
+    .progress-summary {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    .summary-top { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    @media(min-width: 700px) { .summary-top { grid-template-columns: 1fr 1fr 1fr 1fr; } }
+    .summary-item { text-align: center; }
+    .summary-value { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+    .summary-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+    .summary-perf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media(min-width: 700px) { .summary-perf { grid-template-columns: 1fr 1fr; gap: 16px; } }
+    .perf-item { text-align: center; padding: 10px; background: rgba(255,255,255,.03); border-radius: 12px; }
+    .perf-emoji { font-size: 20px; }
+    .perf-name { font-size: 12px; font-weight: 600; margin-top: 4px; }
+    .perf-score { font-size: 16px; font-weight: 800; margin-top: 2px; color: var(--blue); }
     .topic-cards {
       width: 100%; display: grid; grid-template-columns: 1fr;
       gap: 14px;
@@ -242,6 +259,62 @@
       font-weight: 800; color: white; box-shadow: 0 4px 10px rgba(0,0,0,.5);
       text-shadow: 0 1px 3px rgba(0,0,0,.6); flex-shrink: 0;
     }
+
+    /* ── PROGRESS SCREEN ── */
+    #s-progress { padding-bottom: 32px; }
+    .progress-header { text-align: center; margin-bottom: 28px; }
+    .progress-header h2 { font-size: 32px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 8px; }
+    .progress-header .progress-date { font-size: 15px; color: var(--muted); }
+    .accuracy-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 28px;
+      padding: 32px 24px; margin-bottom: 24px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    }
+    .accuracy-circle {
+      position: relative; width: 140px; height: 140px; margin: 0 auto 16px;
+      border-radius: 50%; background: conic-gradient(var(--blue) 0deg, var(--blue) var(--accuracy-angle, 0deg), rgba(255,255,255,.1) var(--accuracy-angle, 0deg), rgba(255,255,255,.1) 360deg);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .accuracy-value { font-size: 48px; font-weight: 800; letter-spacing: -.02em; }
+    .accuracy-label { font-size: 14px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px;
+    }
+    @media(min-width: 700px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 16px; text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    .stat-icon { font-size: 28px; margin-bottom: 8px; }
+    .stat-value { font-size: 24px; font-weight: 800; letter-spacing: -.01em; line-height: 1; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+    .performance-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    .performance-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .perf-title { font-size: 14px; font-weight: 700; }
+    .perf-percentage { font-size: 14px; font-weight: 700; }
+    .perf-bar { width: 100%; height: 8px; background: rgba(255,255,255,.1); border-radius: 4px; overflow: hidden; }
+    .perf-fill { height: 100%; border-radius: 4px; transition: width .4s ease; }
+    .perf-good { background: var(--green); }
+    .perf-ok { background: var(--yellow); }
+    .perf-weak { background: var(--red); }
+    .trend-section {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; text-align: center; margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    .trend-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .trend-indicator { font-size: 32px; }
+    .progress-actions {
+      display: flex; gap: 12px; flex-direction: column;
+    }
+    .progress-actions .big-btn { font-size: 16px; padding: 14px; }
+    @media(min-width: 600px) { .progress-actions { flex-direction: row; } }
+    @media(min-width: 600px) { .progress-actions .big-btn { flex: 1; } }
   </style>
 </head>
 <body>
@@ -249,7 +322,7 @@
   <!-- ══ LOGIN SCREEN ══ -->
   <div id="s-login" class="screen active">
     <div class="login-icon">📚</div>
-    <div class="login-title">Learning Time!</div>
+    <div class="login-title">Arjun's Learning Time</div>
     <div class="login-sub">Let's practice today!</div>
     <div class="card">
       <div class="field-group">
@@ -279,7 +352,17 @@
       <h2>Hello, <span id="student-name">Friend</span>!</h2>
       <div class="date" id="today-date"></div>
     </div>
+    <div id="dashboard-progress"></div>
     <div class="topic-cards" id="topic-cards-container"></div>
+  </div>
+
+  <!-- ══ PROGRESS SCREEN ══ -->
+  <div id="s-progress" class="screen">
+    <div class="progress-header">
+      <h2>📊 My Progress Today</h2>
+      <div class="progress-date" id="progress-date"></div>
+    </div>
+    <div id="progress-body"></div>
   </div>
 
   <!-- ══ WORKSHEET SCREEN ══ -->
@@ -363,10 +446,12 @@
     fractions:   { label: 'Fractions',            icon: '🍰', pill: 'fractions',   fill: 'fill-frac' },
     measurement: { label: 'Measurement',          icon: '📏', pill: 'measurement', fill: 'fill-meas' },
     // Time telling subsections - focused on weak areas
+    time:         { label: 'Telling Time',        icon: '🕐', pill: 'time',        fill: 'fill-time' },
     time_basics:  { label: 'Whole & Half Hours',  icon: '🕐', pill: 'time-basics',  fill: 'fill-time', parent: 'Telling Time' },
     time_minutes: { label: 'Reading Minutes',     icon: '⏱️', pill: 'time-min',     fill: 'fill-time-min', parent: 'Telling Time' },
     time_ampm:    { label: 'AM/PM & Elapsed',     icon: '🌅', pill: 'time-ampm',    fill: 'fill-time-ampm', parent: 'Telling Time' },
     time_seasons: { label: 'Seasons & Months',    icon: '🌍', pill: 'time-seasons', fill: 'fill-time-seas', parent: 'Telling Time' },
+    calendar:     { label: 'Calendar Skills',     icon: '📅', pill: 'calendar',    fill: 'fill-time' },
     money:       { label: 'Counting Money',       icon: '💰', pill: 'money',       fill: 'fill-money' },
     geometry:    { label: 'Geometry',             icon: '🔷', pill: 'geometry',    fill: 'fill-geom' },
     graphing:    { label: 'Data & Graphing',      icon: '📊', pill: 'graphing',    fill: 'fill-graph' },
@@ -414,6 +499,145 @@
     };
     // Default: 15 questions * 1 minute
     return estimates[topic] || 15;
+  }
+
+  // ── PROGRESS DASHBOARD ──
+  function renderProgressDashboard() {
+    document.getElementById('progress-date').textContent =
+      new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+
+    // Calculate metrics
+    const accuracy = calculateAccuracy();
+    const topicsCompleted = S.dashboard.filter(t => t.completed).length;
+    const totalTopics = S.dashboard.length;
+    const totalQuestions = S.dashboard.reduce((sum, t) => sum + (t.total || 0), 0);
+    const totalAnswered = S.dashboard.reduce((sum, t) => sum + (t.score || 0) + (t.total - t.score || 0), 0);
+    const totalTime = S.dashboard.reduce((sum, t) => sum + (t.timeSpent || 0), 0);
+    const bestTopic = findBestTopic();
+    const worstTopic = findWorstTopic();
+    const trend = calculateTrend();
+
+    const accPercent = Math.round(accuracy * 100);
+
+    // Build HTML
+    let html = `
+      <div class="accuracy-card">
+        <div class="accuracy-circle" style="--accuracy-angle: ${accPercent * 3.6}deg">
+          <div class="accuracy-value">${accPercent}%</div>
+        </div>
+        <div class="accuracy-label">Overall Accuracy Today</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value">${topicsCompleted}/${totalTopics}</div>
+          <div class="stat-label">Topics Done</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">❓</div>
+          <div class="stat-value">${totalAnswered}</div>
+          <div class="stat-label">Questions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-value">${Math.round(totalTime / 60)}</div>
+          <div class="stat-label">Minutes</div>
+        </div>
+      </div>
+    `;
+
+    // Best and worst topics
+    if (bestTopic && TOPICS[bestTopic.topic]) {
+      const bestPercent = bestTopic.total > 0 ? Math.round((bestTopic.score / bestTopic.total) * 100) : 0;
+      const bestTopicInfo = TOPICS[bestTopic.topic];
+      html += `
+        <div class="performance-card">
+          <div class="performance-header">
+            <div class="perf-title">✅ Best: ${bestTopicInfo.label}</div>
+            <div class="perf-percentage">${bestPercent}%</div>
+          </div>
+          <div class="perf-bar">
+            <div class="perf-fill perf-good" style="width: ${bestPercent}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (worstTopic && TOPICS[worstTopic.topic]) {
+      const worstPercent = worstTopic.total > 0 ? Math.round((worstTopic.score / worstTopic.total) * 100) : 0;
+      const worstTopicInfo = TOPICS[worstTopic.topic];
+      const worstColor = worstPercent >= 75 ? 'perf-good' : worstPercent >= 50 ? 'perf-ok' : 'perf-weak';
+      html += `
+        <div class="performance-card">
+          <div class="performance-header">
+            <div class="perf-title">⚠️ Needs Work: ${worstTopicInfo.label}</div>
+            <div class="perf-percentage">${worstPercent}%</div>
+          </div>
+          <div class="perf-bar">
+            <div class="perf-fill ${worstColor}" style="width: ${worstPercent}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Trend indicator
+    html += `
+      <div class="trend-section">
+        <div class="trend-label">Today's Trend</div>
+        <div class="trend-indicator">${trend}</div>
+      </div>
+
+      <div class="progress-actions">
+        <button class="big-btn outline" onclick="showScreen('s-dashboard')">← Back</button>
+        <button class="big-btn primary" onclick="showScreen('s-dashboard')">Keep Studying 🚀</button>
+      </div>
+    `;
+
+    document.getElementById('progress-body').innerHTML = html;
+  }
+
+  function calculateAccuracy() {
+    if (S.dashboard.length === 0) return 0;
+    const totalScore = S.dashboard.reduce((sum, t) => sum + (t.score || 0), 0);
+    const totalQuestions = S.dashboard.reduce((sum, t) => sum + (t.total || 0), 0);
+    return totalQuestions > 0 ? totalScore / totalQuestions : 0;
+  }
+
+  function findBestTopic() {
+    let best = null;
+    let bestPercent = -1;
+    S.dashboard.forEach(t => {
+      if (t.total > 0) {
+        const percent = t.score / t.total;
+        if (percent > bestPercent) {
+          bestPercent = percent;
+          best = t;
+        }
+      }
+    });
+    return best;
+  }
+
+  function findWorstTopic() {
+    let worst = null;
+    let worstPercent = 1;
+    S.dashboard.forEach(t => {
+      if (t.total > 0) {
+        const percent = t.score / t.total;
+        if (percent < worstPercent) {
+          worstPercent = percent;
+          worst = t;
+        }
+      }
+    });
+    return worst;
+  }
+
+  function calculateTrend() {
+    // For now, show neutral trend (first time tracking)
+    // Future: Compare with previous day's data
+    return '→ Steady start!';
   }
 
   // ── Init: populate student dropdown ──
@@ -494,6 +718,7 @@
       S.dashboard = Object.keys(TOPICS).map(t => ({ topic:t, completed:false, score:0, total:5, stars:0 }));
     }
     renderDashboard();
+    renderDashboardProgress();
     showScreen('s-dashboard');
   }
 
@@ -553,6 +778,71 @@
   }
 
   function goToDashboard() { showScreen('s-dashboard'); }
+
+  function renderDashboardProgress() {
+    // Calculate metrics for dashboard summary
+    const accuracy = calculateAccuracy();
+    const topicsCompleted = S.dashboard.filter(t => t.completed).length;
+    const totalTopics = S.dashboard.length;
+    const totalTime = S.dashboard.reduce((sum, t) => sum + (t.timeSpent || 0), 0);
+    const bestTopic = findBestTopic();
+    const worstTopic = findWorstTopic();
+    const accPercent = Math.round(accuracy * 100);
+
+    // Build compact progress summary
+    let html = `
+      <div class="progress-summary">
+        <div class="summary-top">
+          <div class="summary-item">
+            <div class="summary-value">${accPercent}%</div>
+            <div class="summary-label">Accuracy</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-value">${topicsCompleted}</div>
+            <div class="summary-label">Topics Done</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-value">${Math.round(totalTime / 60)}</div>
+            <div class="summary-label">Minutes</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-value">${topicsCompleted === totalTopics ? '✓' : '→'}</div>
+            <div class="summary-label">Progress</div>
+          </div>
+        </div>
+    `;
+
+    // Add best/worst topics if available
+    if (bestTopic || worstTopic) {
+      html += `<div class="summary-perf">`;
+      if (bestTopic && TOPICS[bestTopic.topic]) {
+        const bestPercent = bestTopic.total > 0 ? Math.round((bestTopic.score / bestTopic.total) * 100) : 0;
+        const bestTopicInfo = TOPICS[bestTopic.topic];
+        html += `
+          <div class="perf-item">
+            <div class="perf-emoji">✅</div>
+            <div class="perf-name">Best: ${bestTopicInfo.label}</div>
+            <div class="perf-score">${bestPercent}%</div>
+          </div>
+        `;
+      }
+      if (worstTopic && TOPICS[worstTopic.topic]) {
+        const worstPercent = worstTopic.total > 0 ? Math.round((worstTopic.score / worstTopic.total) * 100) : 0;
+        const worstTopicInfo = TOPICS[worstTopic.topic];
+        html += `
+          <div class="perf-item">
+            <div class="perf-emoji">⚠️</div>
+            <div class="perf-name">Needs Work: ${worstTopicInfo.label}</div>
+            <div class="perf-score">${worstPercent}%</div>
+          </div>
+        `;
+      }
+      html += `</div>`;
+    }
+
+    html += `</div>`;
+    document.getElementById('dashboard-progress').innerHTML = html;
+  }
 
   // ── RENDER QUESTION ──
   function renderQuestion() {

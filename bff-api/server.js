@@ -380,19 +380,29 @@ async function seedSubtraction() {
 
 async function seedMultiplication() {
   const qs = [
+    // Times 2 (multiplier 2)
+    ['multiple_choice','2 × 1 = ___',null,['1','2','3','4'],'2'],
+    ['multiple_choice','2 × 2 = ___',null,['2','3','4','5'],'4'],
     ['multiple_choice','2 × 3 = ___',null,['5','6','7','8'],'6'],
-    ['multiple_choice','3 × 4 = ___',null,['10','11','12','13'],'12'],
-    ['multiple_choice','5 × 2 = ___',null,['9','10','11','12'],'10'],
-    ['multiple_choice','4 × 5 = ___',null,['18','19','20','21'],'20'],
+    ['multiple_choice','2 × 4 = ___',null,['6','7','8','9'],'8'],
+    ['multiple_choice','2 × 5 = ___',null,['8','9','10','11'],'10'],
+    ['multiple_choice','2 × 6 = ___',null,['10','11','12','13'],'12'],
+    ['multiple_choice','2 × 7 = ___',null,['12','13','14','15'],'14'],
     ['multiple_choice','2 × 8 = ___',null,['14','15','16','17'],'16'],
+    // Times 3 (multiplier 3)
+    ['multiple_choice','3 × 1 = ___',null,['1','2','3','4'],'3'],
+    ['multiple_choice','3 × 2 = ___',null,['4','5','6','7'],'6'],
+    ['multiple_choice','3 × 3 = ___',null,['8','9','10','11'],'9'],
+    ['multiple_choice','3 × 4 = ___',null,['10','11','12','13'],'12'],
+    ['multiple_choice','3 × 5 = ___',null,['12','13','14','15'],'15'],
     ['multiple_choice','3 × 6 = ___',null,['16','17','18','19'],'18'],
-    ['multiple_choice','5 × 5 = ___',null,['23','24','25','26'],'25'],
+    ['multiple_choice','3 × 7 = ___',null,['18','19','20','21'],'21'],
   ];
   for (const [type, text, visual, options, answer] of qs) {
     await pool.query('INSERT INTO questions (topic, question_type, question_text, visual_data, options, correct_answer) VALUES ($1,$2,$3,$4,$5,$6)',
       ['multiply', type, text, JSON.stringify(visual), JSON.stringify(options), answer]);
   }
-  console.log('✅ Multiplication questions seeded');
+  console.log('✅ Multiplication questions seeded (×2 and ×3 only)');
 }
 
 async function seedFractions() {
